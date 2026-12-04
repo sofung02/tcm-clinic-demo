@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 杏林醫案 — 香港中醫診所管理及中藥飲片配藥系統
 
-## Getting Started
+專為**香港私人單人執業註冊中醫**設計的本機優先（Local-first）內科中藥飲片電子病歷（EHR）、百子櫃庫存管理及 CMCHK 合規文件列印系統。100% 離線運作，所有病人病歷儲存於診所本機單一 SQLite 資料庫檔案，保障香港《個人資料（私隱）條例》（PDPO）私隱安全。
 
-First, run the development server:
+## 核心功能
 
+- **病人名冊與快速診症入口（`/patients`）**：支援按中文/英文姓名、電話、香港身份證或病歷號即時搜尋（按 `/` 鍵快速聚焦）；標註過敏史及懷孕/哺乳狀態警示；提供歷次診症時間軸與一鍵**「複診沿用加減」**。
+- **鍵盤優先診症與開方工作台（`/visits/[id]`）**：
+  - 舌象/脈象快選標籤 + 自由輸入主訴、辨證、治法與內部備註。
+  - **多碼極速搜尋**：同時支援繁體正名、香港別名（`北芪`→`黃芪`、`雲苓`→`茯苓`、`淮山`→`山藥`）、普通話拼音首字母（`hq`）、廣東話粵拼首字母（`wk`）及百子櫃位（`A-01`）。
+  - **四重即時臨床安全檢核**：`十八反`、`十九畏`、`妊娠禁忌（禁用/慎用）`、香港《中醫藥條例》`附表 1 毒性中藥材`及單味超量提醒；高危警示需由醫師填寫確認原因後方可鎖定處方。
+  - **傳統香港度量衡**：以整數「分」儲存並顯示為 `兩 / 錢 / 分`，可選同時顯示香港司馬秤克數換算（預設 `1 司馬兩 = 37.8g`，可於設定切換 `37.5g`）。
+  - **彈性收費計價**：支援「每劑定價 + 貴細藥加收」或「逐味按重計價」、代煎費、折扣與多種香港付款方式（現金 / 轉數快 FPS / PayMe / 八達通 / 信用卡）。
+  - **CMCHK 病歷鎖定與不可覆寫附註**：確認配藥後原子化鎖定病歷、自動扣減百子櫃庫存並產生連續收據編號；日後修訂以帶時間戳之「病歷附註（Addendum）」追加記錄。
+- **百子櫃庫存、進貨批次與方劑庫（`/dispensary`）**：
+  - 預載 **237 味香港常用中藥飲片**與 **30 首經典常用方劑**，可自由新增飲片或將處方另存為個人經驗方。
+  - 支援百子櫃位置管理、低庫存警戒線提示及 **CMCHK 進貨批次追溯記錄**（供應商、批號、發票號自動入庫）。
+- **CMCHK 合規 A4 / A5 列印文件**：
+  - 執藥單（按百子櫃位置自動排序 + 單劑/總重量 + `先煎/後下/包煎`與附表 1 警示）
+  - 中醫處方箋（病人副本）
+  - 正式收據（供香港私人醫療保險索償，可切換顯示診斷/身份證）
+  - 註冊中醫病假證明書（病假紙）及到診證明書（到診紙）
+- **安全鎖屏、SQLite 備份還原與 Excel 匯出（`/settings`）**：
+  - 本機密碼鎖定與閒置自動鎖屏。
+  - 一鍵下載線上 SQLite 完整備份（`.db`）及完整性校驗還原。
+  - 內含 UTF-8 BOM 之 Excel 相容 CSV 匯出（收據會計明細、進貨批次、病人名冊、百子櫃庫存）。
+
+---
+
+## 本機安裝與啟動（Windows / macOS / Linux）
+
+### 環境需求
+- [Node.js 20 或 22 LTS](https://nodejs.org/)（內含 `npm`）
+
+### 快速啟動
+
+#### 方法一：一鍵啟動腳本（推薦）
+- **Windows**：直接雙擊 `start-clinic.bat`（首次執行會自動安裝依賴並編譯，完成後請以瀏覽器開啟 `http://localhost:3000`）。
+- **macOS**：於終端機執行 `chmod +x start-clinic.command` 後雙擊 `start-clinic.command`。
+
+#### 方法二：手動指令
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build
+npm start
+```
+啟動後，於瀏覽器開啟 `http://localhost:3000`：
+1. 首次啟動將自動建立本機資料庫 `data/tcm-clinic.db` 並預載 237 味飲片及 30 首經方。
+2. 完成「首次啟用」設定（診所名稱、註冊中醫姓名、CMCHK 註冊編號、地址電話及本機密碼）即可開始使用。
+
+### 執行自動化測試
+```bash
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 技術架構
+- **框架**：Next.js (App Router) + React + TypeScript
+- **樣式**：Tailwind CSS（宣紙暖白 / 墨綠低視覺疲勞中醫主題 + 原生 A4/A5 `@media print` 排版）
+- **資料庫**：SQLite (`better-sqlite3` WAL 模式) + Drizzle ORM
+- **測試**：Vitest

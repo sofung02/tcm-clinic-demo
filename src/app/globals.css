@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-paper: #f7f4ee;
+  --bg-surface: #fffdf9;
+  --bg-muted: #efeae0;
+  --border-warm: #e4ddd0;
+  --border-strong: #cfc6b5;
+  --ink-primary: #1e2421;
+  --ink-secondary: #53605a;
+  --ink-tertiary: #7b8580;
+  --brand-primary: #1f4e43;
+  --brand-primary-hover: #163b32;
+  --brand-soft: #e6f0ec;
+  --brand-gold: #8c6a32;
+  --danger: #b43b2e;
+  --danger-bg: #fdf1ef;
+  --warning: #9a5d12;
+  --warning-bg: #fef7e8;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--bg-paper);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+  --color-warm-border: var(--border-warm);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-secondary);
+  --color-pine: var(--brand-primary);
+  --color-pine-dark: var(--brand-primary-hover);
+  --color-pine-soft: var(--brand-soft);
+  --color-vermilion: var(--danger);
+  --font-sans: var(--font-noto-sans-tc), "PingFang HK", "Microsoft JhengHei",
+    "Heiti TC", sans-serif;
+  --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  line-height: 1.55;
+}
+
+/* Crisp keyboard focus rings for rapid consultation navigation */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d5cdbe;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b9af9c;
+}
+
+/* Print stylesheets for CMCHK A4 & A5 documents */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+
+.print-a5-sheet {
+  width: 148mm;
+  min-height: 210mm;
+}
+
+.print-a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
 }
