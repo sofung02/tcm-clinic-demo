@@ -1,0 +1,22 @@
+services:
+  tcm-clinic:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tcm-clinic
+    restart: unless-stopped
+    ports:
+      # Tip: To restrict access strictly to Tailscale, bind to your Tailscale IP:
+      # - "<TAILSCALE_IP>:3000:3000"
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Hong_Kong
+      - TCM_DB_PATH=/app/data/tcm-clinic.db
+    volumes:
+      # Named volume avoids host UID permission issues and persists SQLite across rebuilds.
+      # You can also download/restore the .db file anytime from /settings in the web UI.
+      - tcm_clinic_data:/app/data
+
+volumes:
+  tcm_clinic_data:

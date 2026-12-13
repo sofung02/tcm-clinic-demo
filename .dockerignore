@@ -1,0 +1,13 @@
+.git
+.gitignore
+node_modules
+.next
+data
+*.db
+*.db-wal
+*.db-shm
+*.bak
+npm-debug.log*
+.env*
+start-clinic.bat
+start-clinic.command

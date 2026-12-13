@@ -48,6 +48,15 @@ npm start
 1. 首次啟動將自動建立本機資料庫 `data/tcm-clinic.db` 並預載 237 味飲片及 30 首經方。
 2. 完成「首次啟用」設定（診所名稱、註冊中醫姓名、CMCHK 註冊編號、地址電話及本機密碼）即可開始使用。
 
+#### 方法三：Docker 部署於私人 VM（支援 Tailscale 遠端安全存取）
+於已安裝 Docker 的 Linux VM 上執行：
+```bash
+docker compose up -d --build
+```
+- 啟動後即可透過 `http://<VM-Tailscale-IP>:3000` 由診所電腦或筆記本安全存取。
+- 如欲僅限 Tailscale 內網連線，可於 `docker-compose.yml` 將連接埠改為 `"<VM-Tailscale-IP>:3000:3000"`。
+- SQLite 資料庫儲存於持久化 Docker Volume（`tcm_clinic_data`），重啟或更新映像檔皆不會遺失病歷，亦可隨時於系統 `/settings` 一鍵下載 `.db` 備份。
+
 ### 執行自動化測試
 ```bash
 npm test
