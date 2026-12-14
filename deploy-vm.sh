@@ -51,8 +51,17 @@ if [[ "${EUID}" -ne 0 ]]; then
   fi
 fi
 
+APP_OWNER="$(stat -c '%U' "${APP_DIR}")"
+APP_GROUP="$(stat -c '%G' "${APP_DIR}")"
 RUN_USER="${SUDO_USER:-$(whoami)}"
 RUN_GROUP="$(id -gn "${RUN_USER}")"
+
+# If RUN_USER cannot traverse/access APP_DIR (e.g., cloned under /root), fall back to APP_OWNER
+if ! ${SUDO} -u "${RUN_USER}" test -r "${APP_DIR}" 2>/dev/null || ! ${SUDO} -u "${RUN_USER}" test -x "${APP_DIR}" 2>/dev/null; then
+  echo "[INFO] 使用者 ${RUN_USER} 無法存取 ${APP_DIR}，自動改以目錄擁有者 ${APP_OWNER} 執行服務。"
+  RUN_USER="${APP_OWNER}"
+  RUN_GROUP="${APP_GROUP}"
+fi
 
 echo "=================================================="
 echo "  杏林醫案 — Linux VM 自動安裝與部署腳本"
@@ -132,7 +141,8 @@ else
 fi
 
 NODE_BIN="$(command -v node)"
-NPX_BIN="$(command -v npx)"
+NODE_DIR="$(dirname "${NODE_BIN}")"
+NEXT_BIN="${APP_DIR}/node_modules/next/dist/bin/next"
 
 # 3. Install npm packages and build production bundle
 echo "[2/4] 安裝 Node 套件並編譯正式版應用程式..."
@@ -140,7 +150,7 @@ cd "${APP_DIR}"
 mkdir -p "${APP_DIR}/data"
 npm ci
 NEXT_TELEMETRY_DISABLED=1 npm run build
-if [[ "${EUID}" -eq 0 && -n "${SUDO_USER:-}" ]]; then
+if [[ "${EUID}" -eq 0 ]]; then
   chown -R "${RUN_USER}:${RUN_GROUP}" "${APP_DIR}/data" "${APP_DIR}/.next" "${APP_DIR}/node_modules"
 fi
 
@@ -160,13 +170,14 @@ Type=simple
 User=${RUN_USER}
 Group=${RUN_GROUP}
 WorkingDirectory=${APP_DIR}
+Environment=PATH=${NODE_DIR}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=NODE_ENV=production
 Environment=NEXT_TELEMETRY_DISABLED=1
 Environment=TZ=Asia/Hong_Kong
 Environment=PORT=${PORT}
 Environment=HOSTNAME=${HOST}
 Environment=TCM_DB_PATH=${APP_DIR}/data/tcm-clinic.db
-ExecStart=${NPX_BIN} next start -H ${HOST} -p ${PORT}
+ExecStart=${NODE_BIN} ${NEXT_BIN} start -H ${HOST} -p ${PORT}
 Restart=on-failure
 RestartSec=3
 
@@ -185,7 +196,7 @@ else
   pkill -f "next start" 2>/dev/null || true
   nohup env NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 TZ=Asia/Hong_Kong \
     PORT="${PORT}" HOSTNAME="${HOST}" TCM_DB_PATH="${APP_DIR}/data/tcm-clinic.db" \
-    "${NPX_BIN}" next start -H "${HOST}" -p "${PORT}" \
+    "${NODE_BIN}" "${NEXT_BIN}" start -H "${HOST}" -p "${PORT}" \
     > "${APP_DIR}/data/server.log" 2>&1 &
   echo "[4/4] 背景伺服器已啟動，日誌位於 ${APP_DIR}/data/server.log"
 fi
